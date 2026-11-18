@@ -14,17 +14,26 @@ w = demesdraw.utils.separation_heuristic(true_demes)
 positions_true = dict(mainland=1.3*w, island=2*w)
 demesdraw.tubes(true_demes, seed=1234, ax=axs[0])#, positions=positions_true)
 
-best_demes = demes.load(f"data/demes_for_paper/secondary_contact_srong.yaml")
-w = demesdraw.utils.separation_heuristic(best_demes)
-positions_best = dict(Population_1=1.5*w, Population_2=2.5*w)
-positions_best['']=2*w
-best_demes.demes[0].name = ''
-best_demes.demes[1].ancestors = ['']
-best_demes.demes[2].ancestors = ['']
-demesdraw.tubes(best_demes, seed=1234, ax=axs[1])#, positions=positions_best)
+# Rong's model splits an ancestral deme into Population_1 (mainland) and
+# Population_2 (island). Redraw it like panel A: mainland continues from the
+# ancestor and island branches off at the split. The demography is unchanged.
+srong_demes = demes.load(f"data/demes_for_paper/secondary_contact_srong.yaml")
+anc, mainland, island = (srong_demes[name] for name in ["ancestral", "Population_1", "Population_2"])
+T_split = anc.end_time
 
-axs[0].set_ylabel = 'Generations ago'
-axs[1].set_ylabel = 'Generations ago'
+b = demes.Builder(description=srong_demes.description, time_units="generations", generation_time=1)
+b.add_deme("mainland", epochs=[
+    dict(end_time=T_split, start_size=anc.epochs[0].start_size),
+    dict(end_time=0, start_size=mainland.epochs[0].start_size, end_size=mainland.epochs[0].end_size),
+])
+b.add_deme("island", ancestors=["mainland"], start_time=T_split, epochs=[
+    dict(end_time=0, start_size=island.epochs[0].start_size, end_size=island.epochs[0].end_size),
+])
+for rate, start_time, end_time in {(m.rate, m.start_time, m.end_time) for m in srong_demes.migrations}:
+    b.add_migration(demes=["mainland", "island"], rate=rate, start_time=start_time, end_time=end_time)
+best_demes = b.resolve()
+
+demesdraw.tubes(best_demes, seed=1234, ax=axs[1])
 
 # axs[0].tick_params(labelbottom=True)
 # axs[0].set_xticks([positions_true["mainland"], positions_true["island"]], ["Mainland", "Island"])
