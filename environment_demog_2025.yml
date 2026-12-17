@@ -1,24 +1,24 @@
 # Environment for the July reproduction test: the simulation packages of the HPC env "dadi-tools"
 # as they were during the July 2025 runs (raw VCFs dated 2025-07-11).
 #
-# Source: /xdisk/rgutenk/tjstruck/software/micromamba/envs/dadi-tools on the HPC, copied to dadi-tools_record/.
-#   - Conda packages: conda-meta/history replayed up to 2025-07-11 (dadi-tools_state_2025-07-11.tsv).
+# Source: /xdisk/rgutenk/tjstruck/software/micromamba/envs/dadi-tools on the HPC.
+#   - Conda packages: conda-meta/history replayed up to 2025-07-11.
 #     The env was not changed between 2025-06-19 and 2025-09-26. Later changes (2026-05-05 onward)
 #     upgraded it to msprime 1.4.1 and tskit 1.0.2, so the env as it is now is not the July 2025 one.
-#   - Pip packages: *.dist-info folders in lib/python3.12/site-packages dated 2025-07-02 19:00-19:11
-#     (site-packages_listing.txt). On that date pip installed numpy 1.26.4 and attrs 24.2.0 over the
+#   - Pip packages: *.dist-info folders in lib/python3.12/site-packages dated 2025-07-02 19:00-19:11.
+#     On that date pip installed numpy 1.26.4 and attrs 24.2.0 over the
 #     conda numpy 2.1.1 and attrs 25.1.0; the pip section below repeats that order.
 #   - These versions agree with the provenance of a 2025-06-16 SLiM run (SLiM 5.0, msprime 1.3.3,
 #     tskit 0.6.2, Python 3.12.6, GSL 2.7) and with "##source=tskit 0.6.2" in the July 2025 raw VCFs.
 #
 # stdpopsim is not installed here. In July 2025 it was an editable pip install of
-# /xdisk/rgutenk/tjstruck/synapse_2025/software/stdpopsim (version 0.1.dev1590+g663f8f3.d20250629).
-# That checkout's stdpopsim/ package has the same checksums as stdpopsim_663f8f3_ghist/stdpopsim/,
-# and only its _version.py has changed since 2025-07-11. The script puts SLURM_SUBMIT_DIR first on its
-# import path, so it imports the stdpopsim/ folder beside it.
+# /xdisk/rgutenk/tjstruck/synapse_2025/software/stdpopsim (version 0.1.dev1590+g663f8f3.d20250629);
+# only that checkout's _version.py has changed since 2025-07-11.
+# simulation_scripts/sim_GHIST_BGS_demography_sims_2025.py registers the GHIST models itself through
+# simulation_scripts/ghist_models/, so it needs a stdpopsim install alongside this environment.
 #
-# Create on the HPC (from this folder):
-#   micromamba env create -f environment_2025.yml
+# Create on the HPC (from the repository root):
+#   micromamba env create -f environment_demog_2025.yml
 name: ghist2025
 channels:
   - conda-forge
@@ -33,6 +33,10 @@ dependencies:
   - appdirs=1.4.4=pyhd8ed1ab_1
   - demesdraw=0.4.0=pyhd8ed1ab_1   # plotting only (the demes PNG)
   - matplotlib=3.9.2               # plotting only
+  # Pulled in by demesdraw and matplotlib. Pinned to the 2025 versions, which accept the pip
+  # numpy 1.26.4; unpinned, conda picks scipy 1.18.1 and contourpy 1.4.0, which need numpy >= 2.
+  - scipy=1.14.1=py312h7d485d2_0
+  - contourpy=1.3.0=py312h68727a3_2
   - pip=24.2
   # Pip packages installed 2025-07-02
   - pip:
