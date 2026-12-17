@@ -37,8 +37,8 @@ for uid in res_dd['growth']:
     axB.axhline(res_dd['growth'][uid]['RRMSE'], color='black', alpha=0.5)
     axC.scatter(res_dd['growth'][uid]['generations'], res_dd['growth'][uid]['post_growth_scaling'], color='black', alpha=0.5)
 
-axC.axhline(8119.6675/27293, color='black')
-axC.axvline(2025.6318740000002, color='black')
+axC.axhline(2.5227479190216835, color='black')
+axC.axvline(1532.3345, color='black')
 
 
 # --- Panel labels (A, B, C) ---

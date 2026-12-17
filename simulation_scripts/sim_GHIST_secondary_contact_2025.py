@@ -284,7 +284,7 @@ ts = msprime.sim_ancestry(
 mts = msprime.sim_mutations(ts, rate=mut, discrete_genome=True, random_seed=5566)
 mts.num_mutations
 
-vcf_fi = open(f"{challenge_name}{extra}/{challenge_name}{extra}.{dataset[process_ii]}.vcf","w")
+vcf_fi = open(f"{challenge_name}{extra}/{challenge_name}{extra}.{dataset[process_ii]}.raw.vcf","w")
 vcf_fi.write(mts.as_vcf(position_transform=position_transform))#position_transform=position_transform))
 vcf_fi.close()
 

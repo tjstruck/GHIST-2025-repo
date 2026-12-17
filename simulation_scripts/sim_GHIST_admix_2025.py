@@ -18,7 +18,6 @@
 #SBATCH --time=72:00:00
 #SBATCH --array=1-2
 ###SBATCH --array=2
-import dadi
 import msprime
 import demes, demesdraw
 import matplotlib.pyplot as plt

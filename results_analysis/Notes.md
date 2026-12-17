@@ -29,7 +29,7 @@ Size was shown in final leaderboard, which leaked information.
 6 final entries. srong won.
 
 # Top competitor writeups
-- austin.t.daigle: Not yet, but sure he'll do it.
+- austin.t.daigle: Not yet, but sure he'll do it. https://www.synapse.org/Synapse:syn68596710/wiki/639466
 - avaughn: Good writeup. https://www.synapse.org/Synapse:syn68843954/wiki/635910 
 - lgelkott: Good writeup. https://www.synapse.org/Synapse:syn68818816/wiki/633863
   Tested his newly published method on growth with background selection, and won with it!

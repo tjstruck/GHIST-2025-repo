@@ -1,9 +1,18 @@
-F1 & Recall & Size (x100 kb) & Competitor & Approach\\
-truth & 1 & 1e-05 & & \\
-0.6667 & 1.0 & 1.0 & austin.t.daigle & insert \\
-0.6061 & 1.0 & 1.3 & avaughn & insert \\
-0.6007 & 1.0 & 1.3296 & srong & insert \\
-0.5 & 1.0 & 2.0 & alouette & insert \\
-0.0 & 0.0 & 0.5 & huangdaxian & insert \\
-0.0 & 0.0 & 0.93 & rgollnisch & insert \\
-0.0 & 0.0 & 1.1362 & peterlaurin & insert \\
+\begin{table*}
+    \centering
+    \begin{tabular}{cccll}
+    F1 & Recall & Size ($\times$100 kb) & Competitor & Approach\\
+    \hline
+    1 & 1 & $10^{-5}$ & Truth & \\
+    0.6667 & 1.0 & 1.0 & Daigle & Supervised ML \& manual inspection \\
+    0.6061 & 1.0 & 1.3 & Vaughn & Derived allele frequency \& metagaming \\
+    0.6007 & 1.0 & 1.3296 & Rong & composite of multiple summary statistics \\
+    %0.5 & 1.0 & 2.0 & Zhang & moments to calculate Dz statistic \\
+    %0.0 & 0.0 & 0.5 & Chen and Huang & nSL \\
+    %0.0 & 0.0 & 0.93 & Gollnisch & RAiSD \\
+    %0.0 & 0.0 & 1.1362 & Laurin & H12 and Domain Adaptation Neural Network \\
+    \hline
+    \end{tabular}
+    \caption{Top submissions for the Single Sweep with background selection challenge.}
+    \label{tab:Chal7}
+\end{table*}

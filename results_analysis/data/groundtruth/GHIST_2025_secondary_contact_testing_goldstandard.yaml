@@ -1,0 +1,9 @@
+description: Mainland-island mice split and delayed migration.
+time_units: generations
+population_units: number_of_individuals
+parameters:
+  mainland_population_size: 15384.087
+  island_population_size: 49213.089
+  generations_since_split: 13345.54
+  generations_since_migration: 4297.54
+  migration_rate: 0.0001524

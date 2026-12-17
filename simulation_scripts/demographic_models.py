@@ -1194,7 +1194,7 @@ def _split_mig_testing_20kPop():
     t_AE = 4221.876   # generations split
     # t_E1 = t_AE - 3400 # Split
 
-    m = 2.458e-5 # Migration rate
+    m = 2.458e-5  # Migration rate that reproduces the released Synapse VCFs. The Synapse truth file says 3.378e-4.
 
     return stdpopsim.DemographicModel(
         id=id,
@@ -1257,7 +1257,7 @@ def _split_mig_final_20kPop():
     t_AE = 4121.876  # generations split
     # t_E1 = t_AE - 3400 # Split
 
-    m = 5.239e-5 # Migration rate
+    m = 5.239e-5  # Migration rate that reproduces the released Synapse VCFs. The Synapse truth file says 5.239e-4.
 
     return stdpopsim.DemographicModel(
         id=id,

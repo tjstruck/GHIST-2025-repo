@@ -73,6 +73,7 @@ def _afr_growth_final_10kPop():
     # # Parameter values from "Simulating Data" section
     # # these are assumptions, not estimates
     N_A = 9731
+    N_G = 24548.86
     # Times are provided in 4N_ref generations, so we convert into generations.
     # generation_time = 10 / year
     t_1 = 1532.3345 # Generation time
@@ -981,7 +982,7 @@ def _split_mig_testing_20kPop():
     t_AE = 4221.876   # generations split
     # t_E1 = t_AE - 3400 # Split
 
-    m = 2.458e-5 # Migration rate
+    m = 2.458e-5  # Migration rate that reproduces the released Synapse VCFs. The Synapse truth file says 3.378e-4.
 
     return stdpopsim.DemographicModel(
         id=id,
@@ -1044,7 +1045,7 @@ def _split_mig_final_20kPop():
     t_AE = 4121.876  # generations split
     # t_E1 = t_AE - 3400 # Split
 
-    m = 5.239e-5 # Migration rate
+    m = 5.239e-5  # Migration rate that reproduces the released Synapse VCFs. The Synapse truth file says 5.239e-4.
 
     return stdpopsim.DemographicModel(
         id=id,

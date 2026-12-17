@@ -51,7 +51,7 @@ def demo_dict(chal):
 
                     "split_migration":
                         (
-                            ["AFR_population_size", "AFR_population_size", "generations_since_split", "migration_rate"],
+                            ["AFR_population_size", "EUR_population_size", "generations_since_split", "migration_rate"],
                             {
                                 "AFR_population_size": "$N_\\text{AFR}$",
                                 "EUR_population_size": "$N_\\text{EUR}$",
@@ -85,6 +85,7 @@ def participant_dict(uid):
         'solomonsloat': 'Sloat',
         'JiatongLiang': 'Liang'
     }
+    return participant_dict[uid]
 
 def method_dict(uid):
     '''
@@ -135,3 +136,108 @@ def method_detailed_dict(uid):
         'JiatongLiang': {'sweep': '', 'demographic': ''},
     }
     return method_dict[uid]
+
+def table_entry(chal, uid):
+    '''
+    Returns the competitor name and approach for a challenge's results table,
+    as written in the paper's tables (GHISTPaper2025/main.tex). Some uids are
+    named differently between challenges (e.g. austin.t.daigle). Submissions
+    with no row in the paper fall back to participant_dict and method_dict.
+
+    :param chal: Name of challenge
+    :param uid: Synapse user name of the submitter
+    '''
+    dsj = r"Daigle, Sloat, \& Johri"
+    composite = "composite of multiple summary statistics"
+    supervised = r"Supervised ML \& manual inspection"
+    table_entry_dict = {
+        "bottleneck": {
+            "austin.t.daigle": ("Daigle", "dadi w/ time correction"),
+            "tstentella": (r"Stentella \& Arndt", "IBSpector.jl"),
+            "avaughn": ("Vaughn", "mushi"),
+            "wang0207": ("Wang", "No write-up"),
+            "rgollnisch": ("Gollnisch", r"Stairway Plot 2 \& GADMA + dadi"),
+            "solomonsloat": (dsj, "fastsimcoal2"),
+            "srong": ("Rong", "Relate and gLike"),
+            "JiatongLiang": ("Liang", "No write-up"),
+        },
+        "secondary_contact": {
+            "srong": ("Rong", "Relate w/ visual estimation"),
+            "solomonsloat": (dsj, "fastsimcoal2"),
+            "avaughn": ("Vaughn", "Simulation-based joint SFS fitting"),
+        },
+        "growth": {
+            "Igelkott": ("Mackintosh", "moments w/ windowed SFS"),
+            "austin.t.daigle": (dsj, "dadi"),
+            "tstentella": (r"Stentella \& Arndt", "IBSpector.jl"),
+            "srong": ("Rong", "Relate and gLike"),
+        },
+        "split_migration": {
+            "srong": ("Rong", "Relate and gLike"),
+            "austin.t.daigle": (dsj, "dadi"),
+        },
+        "single_sweep": {
+            "rgollnisch": ("Gollnisch", "RAiSD"),
+            "alouette": ("Zhang", "moments to calculate Dz statistic"),
+            "austin.t.daigle": ("Daigle", supervised),
+            "peterlaurin": ("Laurin", "H12"),
+            "avaughn": ("Vaughn", r"Derived allele frequency \& metagaming"),
+            "srong": ("Rong", composite),
+            "lzong": ("Zong", ""),
+            "wang0207": ("Wang", ""),
+            "huangdaxian": ("Chen and Huang", "Tajima's D"),
+        },
+        "single_sweep_bgs": {
+            "austin.t.daigle": ("Daigle", supervised),
+            "avaughn": ("Vaughn", r"Derived allele frequency \& metagaming"),
+            "srong": ("Rong", composite),
+            "alouette": ("Zhang", "moments to calculate Dz statistic"),
+            "huangdaxian": ("Chen and Huang", "nSL"),
+            "rgollnisch": ("Gollnisch", "RAiSD"),
+            "peterlaurin": ("Laurin", "H12 and Domain Adaptation Neural Network"),
+        },
+        "multi_sweep": {
+            "srong": ("Rong", composite),
+            "huangdaxian": ("Chen and Huang", "Tajima's D"),
+            "avaughn": ("Vaughn", "Derived allele frequency"),
+            "rgollnisch": ("Gollnisch", "RAiSD"),
+            "alouette": ("Zhang", "moments to calculate Dz statistic"),
+            "austin.t.daigle": ("Daigle", supervised),
+            "peterlaurin": ("Laurin", "H12"),
+            "lzong": ("Zong", ""),
+        },
+        "multi_sweep_bgs": {
+            "srong": ("Rong", composite),
+            "rgollnisch": ("Gollnisch", "RAiSD"),
+            "alouette": ("Zhang", "moments to calculate Dz statistic"),
+            "avaughn": ("Vaughn", "Derived allele frequency"),
+            "austin.t.daigle": ("Daigle", supervised),
+            "huangdaxian": ("Chen and Huang", "Tajima's D"),
+            "peterlaurin": ("Laurin", "H12 and Domain Adaptation Neural Network"),
+        },
+    }
+    try:
+        return table_entry_dict[chal][uid]
+    except KeyError:
+        method = 'sweep' if 'sweep' in chal else 'demographic'
+        return participant_dict(uid), method_dict(uid)[method]
+
+def table_caption(chal):
+    '''
+    Returns the caption and label for a challenge's results table, as in the
+    paper (GHISTPaper2025/main.tex). Returns None for a challenge the paper
+    has no table for (admixture).
+
+    :param chal: Name of challenge
+    '''
+    table_caption_dict = {
+        "bottleneck": ("Top submissions for the Bottleneck challenge.", "tab:2025_Chal1"),
+        "secondary_contact": ("Top submissions for Secondary Contact challenge.", "tab:2025_Chal2"),
+        "growth": ("Top submissions for the Growth with background selection challenge.", "tab:Chal3"),
+        "split_migration": ("Top submissions for the Split Migration with background selection challenge.", "tab:Chal4"),
+        "single_sweep": ("Top submissions for the Single Sweep challenge.", "tab:Chal6"),
+        "single_sweep_bgs": ("Top submissions for the Single Sweep with background selection challenge.", "tab:Chal7"),
+        "multi_sweep": ("Top submissions for the Multiple Sweep challenge.", "tab:Chal8"),
+        "multi_sweep_bgs": ("Top submissions for the Multiple Sweep with background selection challenge.", "tab:Chal9"),
+    }
+    return table_caption_dict.get(chal)

@@ -1,0 +1,6 @@
+description: Single-population two-epoch demography.
+time_units: generations
+population_units: number_of_individuals
+parameters:
+  generations: 2013.53
+  post_growth_scaling: 1.8421282554003644

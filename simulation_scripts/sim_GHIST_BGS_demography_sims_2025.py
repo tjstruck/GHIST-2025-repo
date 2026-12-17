@@ -17,7 +17,7 @@
 ###SBATCH --constraint=hi_mem
 ###SBATCH --mem-per-cpu=32gb
 #SBATCH --time=120:00:00
-#SBATCH --array=1-272
+#SBATCH --array=1-32   # 4 models x 4 arms x 2 DFE conditions
 import sys,os
 # Python-specific stuff
 print('Script running\n')
@@ -32,25 +32,34 @@ print(process_ii)
 
 os.system("module load bcftools htslib samtools")
 
-import stdpopsim, demesdraw, demes, tskit, time, cyvcf2
+import stdpopsim, demesdraw, demes, tskit, time
 import matplotlib.pyplot as plt
 
-shape = 0.21
-scale = 3.28e-3
+# Registers the GHIST 2025 DroMel demographic models with stdpopsim, so that
+# species.get_demographic_model() below finds them without a patched stdpopsim.
+import ghist_models  # noqa: F401
+
+scale_Ne = 1.0
 
 chroms = ["2L", "2R", "3L", "3R"]
-dems = ["SplitMig_final_20kPop", "SplitMig_testing_20kPop", "AfricanGrowth_final_10kPop", "AfricanGrowth_initial_10kPop", ]
+dems = ["SplitMig_final_20kPop", "SplitMig_testing_20kPop", "AfricanGrowth_final_10kPop", "AfricanGrowth_testing_10kPop", ]
+
+# (shape, scale_s) pairs: the background-selection DFE, and a matched replicate
+# with no DFE at all. Running both from this one script keeps every other aspect
+# of the control identical to its treatment.
+dfes = [(0.21, 3.28e-3), (0, 0)]
 
 run = []
 for dem in dems:
     for chrom in chroms:
-        if "SplitMig" in dems:
+        if "SplitMig" in dem:
             recomb = 0.5
         else:
             recomb = 1
-        run.append([chrom, dem, recomb])
+        for shape, scale_s in dfes:
+            run.append([chrom, dem, recomb, shape, scale_s])
 
-chrom, dem, recomb = run[process_ii]
+chrom, dem, recomb, shape, scale_s = run[process_ii]
 
 species = stdpopsim.get_species("DroMel")
 model = species.get_demographic_model(dem)
@@ -74,7 +83,7 @@ recomb_mean = f"{contig.recombination_map.mean_rate:.4e}"
 
 _, chal, extra = dem.split("_")
 
-run_dir = f"GHIST_2025-{dem}-shape_{shape}-scale_{scale}-recombScale_{recomb}"
+run_dir = f"simulation_files/GHIST_2025-{dem}-shape_{shape}-scale_{scale_s}-recombScale_{recomb}-{scale_Ne:g}xNe"
 os.makedirs(run_dir, exist_ok=True)
 
 if "AfricanGrowth" in dem:
@@ -87,17 +96,32 @@ demes.dump(graph, f"{run_dir}/demes_{dem}.{chal}.yaml")
 demesdraw.tubes(model.model.to_demes(), title=f"{dem}, {chal} Challenge")
 plt.savefig(f"{run_dir}/demes_{dem}.{chal}.png", dpi=300)
 
-exons = species.get_annotations("FlyBase_BDGP6.32.51_CDS")
-exon_intervals = exons.get_chromosome_annotations(chrom)
+cds = species.get_annotations("FlyBase_BDGP6.32.51_CDS")
+cds_intervals = cds.get_chromosome_annotations(chrom)
 species.get_genetic_map("ComeronCrossoverV2_dm6")
 
-engine = stdpopsim.get_engine("msprime")
-print("running msprime")
+gamma_mean = scale_s * shape  # expected value
+
+if gamma_mean == 0:
+    # Matched control: no DFE, so the contig is entirely neutral.
+    pass
+else:
+    dfe = species.get_dfe("Gamma_H17")
+    dfe.mutation_types[1].distribution_args = [-2 * gamma_mean, shape]
+    # Apply the same modification to the QC copy so the two stay consistent; the
+    # previous form replaced the MutationType list itself with two bare floats.
+    dfe.qc_dfe.mutation_types[1].distribution_args = [-2 * gamma_mean, shape]
+    contig.add_dfe(intervals=cds_intervals, DFE=dfe)
+engine = stdpopsim.get_engine("slim")
+print("running slim")
+ti = time.time()
 ts = engine.simulate(
     model,
     contig,
     samples,
     seed=248,
+    slim_scaling_factor=scale_Ne,
+    slim_burn_in=10,
 )
 
 ts.dump(f"{run_dir}/{dem}.{chrom}.{chal}.trees")

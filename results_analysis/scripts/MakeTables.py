@@ -1,4 +1,5 @@
 from pathlib import Path
+from decimal import Decimal, ROUND_HALF_UP
 import os, glob, yaml, sys, pickle
 import numpy as np, matplotlib.pyplot as plt
 
@@ -10,49 +11,106 @@ from table_dicts import *
 table_dir = "results/latex_tables"
 os.makedirs(table_dir, exist_ok=True)
 
+# As in the paper's tables, rows after the top N_SHOWN are written commented out.
+N_SHOWN = 3
+
+
+def _dec(value):
+    '''Decimal of a number as Python prints it, so rounding matches the printed value.'''
+    return value if isinstance(value, Decimal) else Decimal(repr(float(value)))
+
+
+def fmt_score(value):
+    '''RRMSE, F1, recall and size: 4 decimals, trailing zeros dropped (e.g. 2.17, 1.0).'''
+    return str(round(float(value), 4))
+
+
+def fmt_param(key, value):
+    '''
+    Formats a demographic parameter as in the paper's tables (rounding half up):
+    sizes and times as integers (e.g. 2026), migration rates in short scientific
+    notation (e.g. 5.239e-4), and other values to 3 significant figures (e.g. 0.270).
+    '''
+    d = _dec(value)
+    if 'size' in key or 'generations' in key:
+        return str(int(d.quantize(Decimal(1), rounding=ROUND_HALF_UP)))
+    if key == 'migration_rate':
+        exp = d.adjusted()
+        mant = d.scaleb(-exp).quantize(Decimal('0.001'), rounding=ROUND_HALF_UP)
+        if mant >= 10:
+            mant, exp = mant / 10, exp + 1
+        return f"{mant.normalize()}e{exp}"
+    return str(d.quantize(Decimal(1).scaleb(d.adjusted() - 2), rounding=ROUND_HALF_UP))
+
+
+def write_table(chal, chal_method, header_cells, truth_cells, rows):
+    '''
+    Writes a challenge's results table as a full LaTeX table* like the paper's:
+    header, Truth row, then ranked submissions as (cells, competitor, approach).
+    '''
+    caption, label = table_caption(chal)
+    ncols = len(header_cells)
+    lines = [
+        "\\begin{table*}",
+        "    \\centering",
+        f"    \\begin{{tabular}}{{{'c' * ncols}ll}}",
+        f"    {' & '.join(header_cells)} & Competitor & Approach\\\\",
+        "    \\hline",
+        f"    {' & '.join(truth_cells)} & Truth & \\\\",
+    ]
+    for i, (cells, name, approach) in enumerate(rows):
+        comment = '' if i < N_SHOWN else '%'
+        lines.append(f"    {comment}{' & '.join(cells)} & {name} & {approach} \\\\")
+    lines += [
+        "    \\hline",
+        "    \\end{tabular}",
+        f"    \\caption{{{caption}}}",
+        f"    \\label{{{label}}}",
+        "\\end{table*}",
+    ]
+    with open(f"{table_dir}/{chal}_res_table.latex", 'w') as fh:
+        fh.write("\n".join(lines) + "\n")
+
+
 res_dd = {}
 
-for groundtruthfi in glob.glob("data/groundtruth/*"):
+# Final truth files only; the folder also holds the testing truth files.
+for groundtruthfi in sorted(glob.glob("data/groundtruth/GHIST_2025_*_final_goldstandard*")):
     chal = Path(groundtruthfi).stem.split('GHIST_2025_')[-1].split('_final_goldstandard')[0]
     res_dd[chal] = {}
     if 'sweep' in chal:
         chal_method = 'sweep'
+        keys = ['Recall', 'Size']
+        sort_by, rev = "F1", True
+        header_cells = ["F1", "Recall", "Size ($\\times$100 kb)"]
+        n_sweeps = len([line for line in open(groundtruthfi) if line.strip()])
+        truth_size = "$10^{-5}$" if n_sweeps == 1 else f"{n_sweeps}$\\times 10^{{-5}}$"
+        truth_cells = ["1", "1", truth_size]
     else:
         chal_method = 'demographic'
-    chal_res = open(f"{table_dir}/{chal}_res_table.latex", 'w')
-    if 'sweep' in chal:
-        keys = ['Recall', 'Size']
-        chal_res.write(f"$F1$ & $Recall$ & $Size (x100 kb)$ & Competitor & Approach\\\\\n")
-        chal_res.write("\hline\n")
-        chal_res.write(f"truth & {len(open(groundtruthfi).readlines())} & 1e-05 & & \\\\\n")
-    else:
         keys, col_dict = demo_dict(chal)
-        chal_res.write(f"$RRMSE$ & {' & '.join([col_dict[key] for key in keys])} & Competitor & Approach\\\\\n")
-        chal_res.write("\hline\n")
+        sort_by, rev = "RRMSE", False
         with open(groundtruthfi) as stream:
             try:
                 groundtruth = yaml.safe_load(stream)
             except yaml.YAMLError as exc:
                 print(exc)
+        header_cells = ["$RRMSE$"] + [col_dict[key] for key in keys]
+        truth_cells = ["0"] + [fmt_param(key, groundtruth['parameters'][key]) for key in keys]
 
-        # Truth results
-        chal_res.write(f"truth & {' & '.join([str(groundtruth['parameters'][key]) for key in keys])} & & \\\\\n")
-    # print(chal, len(glob.glob(f"data/final_submissions/{chal}/*"))/2)
     for fname in glob.glob(f"data/final_submissions/{chal}/*"):
         stem = Path(fname).stem
         uid = stem.split("_")[-1]
         if uid.isdigit():
             continue
         res_dd[chal][uid] = {}
-        
+
         if 'sweep' in chal:
             sweepscore = ScoreSweeps(fname, groundtruthfi)
             sweepscore.calculate_stats()
             res_dd[chal][uid]['Recall'] = sweepscore.true_positive_count / (sweepscore.true_positive_count + sweepscore.false_negative_count)
             res_dd[chal][uid]['Size'] = np.sum(sweepscore.interval_lengths) / 1e5
             res_dd[chal][uid]['F1'] = sweepscore.f1
-            sort_by = "F1"
-            rev = True
 
         else:
             with open(fname) as stream:
@@ -61,26 +119,29 @@ for groundtruthfi in glob.glob("data/groundtruth/*"):
                 except yaml.YAMLError as exc:
                     print(exc)
 
-            # keys = list(groundtruth['parameters'].keys())
-            # keys.sort()
             RRMSE = float(relative_root_mean_squared_error(np.array([groundtruth['parameters'][key] for key in keys]), np.array([submission['parameters'][key] for key in keys])))
             res_dd[chal][uid]['RRMSE'] = RRMSE
             for key in keys:
                 res_dd[chal][uid][key] = float(submission['parameters'][key])
-            sort_by = "RRMSE"
-            rev = False
 
-        # print(chal, uid, RRMSE, recall, size, f1)
+    # Best first. Sweep ties on F1 are broken by smaller predicted size, as in the paper.
+    if chal_method == 'sweep':
+        users_by_truthness = sorted(res_dd[chal], key=lambda u: (-res_dd[chal][u]['F1'], res_dd[chal][u]['Size']))
+    else:
+        users_by_truthness = sorted(res_dd[chal], key=lambda u: res_dd[chal][u][sort_by], reverse=rev)
 
-    users_by_truthness = sorted(res_dd[chal], key=lambda u: res_dd[chal][u][sort_by], reverse=rev)
+    rows = []
     for uid in users_by_truthness:
-        methods = method_dict(uid)
-        print(uid)
-        try:
-            chal_res.write(f"{round(res_dd[chal][uid][sort_by], 4)} & {' & '.join([str(round(res_dd[chal][uid][key], 4)) for key in keys])} & {uid} & {methods[chal_method+'_bgs']} \\\\\n")
-        except KeyError:
-            chal_res.write(f"{round(res_dd[chal][uid][sort_by], 4)} & {' & '.join([str(round(res_dd[chal][uid][key], 4)) for key in keys])} & {uid} & {methods[chal_method]} \\\\\n")
-    chal_res.close()
+        res = res_dd[chal][uid]
+        if chal_method == 'sweep':
+            cells = [fmt_score(res['F1']), fmt_score(res['Recall']), fmt_score(res['Size'])]
+        else:
+            cells = [fmt_score(res['RRMSE'])] + [fmt_param(key, res[key]) for key in keys]
+        name, approach = table_entry(chal, uid)
+        rows.append((cells, name, approach))
+    # Admixture is still scored into results.bpkl, but the paper reports no table for it.
+    if table_caption(chal) is not None:
+        write_table(chal, chal_method, header_cells, truth_cells, rows)
 
 pickle.dump(res_dd, open("results/results.bpkl", 'wb'))
 

@@ -5,7 +5,7 @@ import numpy as np, matplotlib.pyplot as plt
 os.system('vcftools --gzvcf data/vcf/GHIST_2025_multisweep.15.final.vcf.gz --TajimaD 10000 --out results/out')
 os.system('vcftools --gzvcf data/vcf/GHIST_2025_multisweep.15.final.vcf.gz --window-pi 10000 --out results/out')
 
-truth = [int(line.split()[1]) for line in open("data/groundtruth/GHIST_2025_multi_sweep_final_goldstandard.bed")]
+truth = [int(line.split()[1]) for line in open("data/groundtruth/GHIST_2025_multi_sweep_final_goldstandard.sweeps.bed")]
 
 data = np.genfromtxt(fname="results/out.windowed.pi", delimiter="\t", skip_header=1)
 

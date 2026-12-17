@@ -1,0 +1,12 @@
+sweep-sims-ghist
+
+# Loose OS files
+.DS_Store
+._*
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# R session history
+.Rhistory

@@ -44,6 +44,9 @@ import matplotlib.pyplot as plt
 species = stdpopsim.get_species("DroMel")
 cds = species.get_annotations("FlyBase_BDGP6.32.51_CDS")
 
+# Where sim_GHIST_BGS_demography_sims_2025.py writes its run directories.
+SIM_DIR = os.environ.get("GHIST_SIM_DIR", "simulation_files")
+
 os.makedirs("vcf_to_sfs_files", exist_ok=True)
 os.makedirs("SFS", exist_ok=True)
 
@@ -88,7 +91,8 @@ chroms = list(range(1, 22)) # Human chromosomes
 # os.system('rm GHIST_2025-AfricanGrowth_testing_10kPop-shape_0.*/*.allneg.vcf')
 # os.system('rm GHIST_2025-AfricanGrowth_testing_10kPop-shape_0.*/*.testing.vcf')
 
-# Get intron positions
+# Get intron positions. The released VCFs used whole transcripts, so "Intronic"
+# there means inside a transcript but outside the CDS (UTRs included).
 intron_bed= open("../anno_introns/transcripts.bed", "r").readlines()
 import collections
 intron_positions = collections.defaultdict(set)
@@ -139,13 +143,14 @@ for chrom in ["2L", "2R", "3L", "3R"]:
     bed_fi.close()
     cds_positions_dict[chrom] = len(cds_positions)
 
-    #runs = glob.glob(f"GHIST_2025-AfricanGrowth_final_10kPop-shape_*/*.{chrom}.testing.raw.vcf")
-    runs = glob.glob(f"GHIST_2025-SplitMig*kPop-shape_0.21-scale_*-recomb_*e-09-1xScale/*.{chrom}.*.raw.vcf")
-    runs = glob.glob(f"GHIST_2025-*kPop-shape_*-scale_*-recomb_*-1xScale/*.{chrom}.*.raw.vcf")
-    runs = glob.glob(f"GHIST_2025-S*kPop-shape_*-scale_*-recomb_*-1xScale/*.{chrom}.*.raw.vcf")
-    runs = glob.glob(f"GHIST_2025-*kPop-shape_*-scale_0-recomb_1e-10-1xScale/*.{chrom}.*.raw.vcf") + glob.glob(f"GHIST_2025-*kPop-shape_*-scale_0.00*-recomb_1e-10-1xScale/*.{chrom}.*.raw.vcf")
-    runs = glob.glob(f"GHIST_2025-AfricanGrowth_final_10kPop-shape_0-scale_0-recombScale_0.1-1xScale/*.{chrom}.*.raw.vcf")
-    runs = glob.glob(f"GHIST_2025-S*/*.{chrom}.*.raw.vcf")
+    # Run directories written by
+    # simulation_scripts/sim_GHIST_BGS_demography_sims_2025.py, which now writes to
+    # SIM_DIR as GHIST_2025-<dem>-shape_<s>-scale_<s_s>-recombScale_<r>-<n>xNe.
+    # Earlier layouts sat in the working directory and ended in "-1xScale"; the
+    # pattern below matches either, and both AfricanGrowth and SplitMig.
+    # sorted() matters: runs[process_ii] indexes this list by SLURM array id, so the
+    # order must not depend on filesystem enumeration.
+    runs = sorted(glob.glob(f"{SIM_DIR}/GHIST_2025-*/*.{chrom}.*.raw.vcf"))
     print(len(runs))
     # btrt
     runs=[runs[process_ii]]
@@ -163,10 +168,13 @@ for chrom in ["2L", "2R", "3L", "3R"]:
         if not os.path.exists(run.replace('.raw.vcf', '.trees')):
             print(f"No treeseq: {run}")
             continue
+        # The run directory's own name, not the first path component: runs now live
+        # under SIM_DIR, so run.split('/')[0] would be ".." rather than the directory.
+        run_dir_name = os.path.basename(os.path.dirname(run))
         try:
-            _, model, shape, scale, recomb, scaling = run.split('/')[0].split('-')
+            _, model, shape, scale, recomb, scaling = run_dir_name.split('-')
         except ValueError:
-            _, model, shape, scale, recomb1, recomb2, scaling = run.split('/')[0].split('-')
+            _, model, shape, scale, recomb1, recomb2, scaling = run_dir_name.split('-')
             recomb = f"{recomb1}-{recomb2}"
         dd_key = f"{model}_{shape}_{scale}_{recomb}_{scaling}"
 
@@ -211,7 +219,15 @@ for chrom in ["2L", "2R", "3L", "3R"]:
                 fi_anno.write(line)
             else:
                 if "-shape_0-scale_0-" in run:
-                    fi_anno.write(f"{'\t'.join(line.split('\t')[:7])}\tAA={line.split('\t')[3]}\t{'\t'.join(line.split('\t')[8:])}")
+                    # Replace the INFO column (index 7) with AA=<REF>, keeping the
+                    # rest of the record. Written without backslashes inside f-string
+                    # expressions so this parses on Python < 3.12 (PEP 701).
+                    fields = line.split("\t")
+                    fi_anno.write(
+                        "\t".join(fields[:7])
+                        + "\tAA=" + fields[3] + "\t"
+                        + "\t".join(fields[8:])
+                    )
                 else:
                     # ts.site() takes the ID (3rd element) in the VCF which corrosponds to the site number
                     site = int(line.split("\t")[2])
@@ -231,6 +247,14 @@ for chrom in ["2L", "2R", "3L", "3R"]:
                         mutType = "Intergenic"
                     # Add the selection coefficient to the INFO field
                     # fi_anno.write(f"{'\t'.join(line.split('\t')[:7])}\tAA={line.split('\t')[3]};Variant_Type={mutType};SLiM_mut_ID={mut};s={sel}\t{'\t'.join(line.split('\t')[8:])}")
-                    fi_anno.write(f"{'\t'.join(line.split('\t')[:7])}\tAA={line.split('\t')[3]};Variant_type={mutType}\t{'\t'.join(line.split('\t')[8:])}")
+                    # Replace the INFO column (index 7) with AA=<REF>;Variant_type=<class>.
+                    # No backslashes inside f-string expressions, so this parses before 3.12.
+                    fields = line.split("\t")
+                    fi_anno.write(
+                        "\t".join(fields[:7])
+                        + "\tAA=" + fields[3]
+                        + ";Variant_type=" + mutType + "\t"
+                        + "\t".join(fields[8:])
+                    )
                     # fi_anno.write(f"{'\t'.join(line.split('\t')[:7])}\tAA={line.split('\t')[3]};Variant_Type={mutType};s={sel}\t{'\t'.join(line.split('\t')[8:])}")
         fi_anno.close()

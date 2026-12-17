@@ -1,4 +1,13 @@
-RRMSE & $N_\text{AFR}$ & $N_\text{AFR}$ & $T_\text{split}$ & $m$ & Competitor & Approach\\
-truth & 15976.21 & 15976.21 & 4121.876 & 0.0005239 & & \\
-0.9009 & 16337.0 & 16337.0 & 3948.0 & 0.0001 & austin.t.daigle & insert \\
-0.8458 & 16179.6453 & 16179.6453 & 1465.9712 & 0.0002 & srong & insert \\
+\begin{table*}
+    \centering
+    \begin{tabular}{cccccll}
+    $RRMSE$ & $N_\text{AFR}$ & $N_\text{EUR}$ & $T_\text{split}$ & $m$ & Competitor & Approach\\
+    \hline
+    0 & 15976 & 22372 & 4122 & 5.239e-5 & Truth & \\
+    0.0487 & 16337 & 22520 & 3948 & 5.273e-5 & Daigle, Sloat, \& Johri & dadi \\
+    3.5888 & 16180 & 17517 & 1466 & 2.37e-4 & Rong & Relate and gLike \\
+    \hline
+    \end{tabular}
+    \caption{Top submissions for the Split Migration with background selection challenge.}
+    \label{tab:Chal4}
+\end{table*}

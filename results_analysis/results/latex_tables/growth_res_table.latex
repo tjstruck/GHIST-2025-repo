@@ -1,6 +1,15 @@
-RRMSE & $T$ & $\nu$ & Competitor & Approach\\
-truth & 1532.3345 & 2.5227479190216835 & & \\
-0.9383 & 2132.2476 & 4.6741 & srong & insert \\
-0.9195 & 203.0 & 1.754 & tstentella & insert \\
-0.2147 & 1805.0 & 2.826 & austin.t.daigle & insert \\
-0.0434 & 1575.6816 & 2.6059 & Igelkott & insert \\
+\begin{table*}
+    \centering
+    \begin{tabular}{cccll}
+    $RRMSE$ & $T$ & $\nu$ & Competitor & Approach\\
+    \hline
+    0 & 1532 & 2.52 & Truth & \\
+    0.0434 & 1576 & 2.61 & Mackintosh & moments w/ windowed SFS \\
+    0.2147 & 1805 & 2.83 & Daigle, Sloat, \& Johri & dadi \\
+    0.9195 & 203 & 1.75 & Stentella \& Arndt & IBSpector.jl \\
+    %0.9383 & 2132 & 4.67 & Rong & Relate and gLike \\
+    \hline
+    \end{tabular}
+    \caption{Top submissions for the Growth with background selection challenge.}
+    \label{tab:Chal3}
+\end{table*}

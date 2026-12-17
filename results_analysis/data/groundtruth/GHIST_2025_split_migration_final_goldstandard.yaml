@@ -6,4 +6,4 @@ parameters:
   AFR_population_size: 15976.21
   EUR_population_size: 22372.345
   generations_since_split: 4121.876
-  migration_rate: 0.0005239
+  migration_rate: 0.00005239

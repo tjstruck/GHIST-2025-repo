@@ -59,8 +59,12 @@ chal_type2chrom = {
 for chal_deets in [('multi_sweep_bgs', 'chal9', 'final'), ('multi_sweep', 'chal8', 'final')]:#, ('multi_sweep', 'chal8', 'testing')]:
     chal, chal_num, chal_type = chal_deets
     chrom = chal_type2chrom[chal_type]
+    # Truth file as named on Synapse; only the Multiple Sweep final one ends in .sweeps.bed
+    truth_fi = f"data/groundtruth/GHIST_2025_{chal}_{chal_type}_goldstandard.bed"
+    if chal == 'multi_sweep' and chal_type == 'final':
+        truth_fi = truth_fi.replace('.bed', '.sweeps.bed')
     # In a BED, the start is the equivalent of 0-based position for SNPs
-    sweeps = [int(ele.split('\t')[1])+1 for ele in open(f"data/groundtruth/GHIST_2025_{chal}_{chal_type}_goldstandard.bed").readlines()]
+    sweeps = [int(ele.split('\t')[1])+1 for ele in open(truth_fi).readlines()]
 
     os.makedirs(f"results/paper/", exist_ok=True)
 

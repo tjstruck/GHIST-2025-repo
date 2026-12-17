@@ -18,7 +18,6 @@
 #SBATCH --time=24:00:00
 #SBATCH --array=1-2
 
-import dadi
 import msprime
 import demes
 import demesdraw
@@ -39,7 +38,7 @@ print(process_ii)
 
 os.system("module load bcftools htslib samtools")
 
-challenge_name = "GHIST_2025_bottleneck_NoDiscrete"
+challenge_name = "GHIST_2025_bottleneck"
 os.makedirs(challenge_name, exist_ok=True)
 
 seq_l = "1e8"
@@ -130,7 +129,9 @@ ts = msprime.sim_ancestry(
 
 dataset = ['testing', 'final']
 
-mts = msprime.sim_mutations(ts, rate=mut, discrete_genome=False, random_seed=5566)
+# discrete_genome=True made the released VCFs; False made the unreleased
+# GHIST_2025_bottleneck_NoDiscrete set.
+mts = msprime.sim_mutations(ts, rate=mut, discrete_genome=True, random_seed=5566)
 mts.num_mutations
 
 vcf_fi = open(f"{challenge_name}/{challenge_name}.{dataset[process_ii]}.raw.vcf","w")
