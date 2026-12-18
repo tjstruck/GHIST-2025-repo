@@ -123,6 +123,13 @@ steps:
    sample (`sanity-check.py`, `bedtools`), and shifts the bed to 0-based. It
    writes `package/<name>/<chrom>.vcf.gz` and `<chrom>.sweeps.bed`.
 
+| `package/` folder | Challenge | Demography | Background selection | Synapse VCF prefix |
+|---|---|---|---|---|
+| `constant-onesweep` | Single Sweep | constant | no | `GHIST_2025_singlesweep` |
+| `bottleneck-onesweep` | Single Sweep with BGS | constant | yes | `GHIST_2025_singlesweep.growth_bg` |
+| `constant-multisweep` | Multiple Sweep | constant | yes | `GHIST_2025_multisweep` |
+| `bottleneck-multisweep` | Multiple Sweep with BGS | CHB, OutOfAfrica_4J17 | yes | `GHIST_2025_multisweep.growth_bg` |
+
 - The Synapse VCFs are `<prefix>.21.testing.vcf.gz` and `<prefix>.15.final.vcf.gz`.
 - Despite the folder names, only Multiple Sweep with BGS used the CHB model, and
   the plain Multiple Sweep data also have background selection.
