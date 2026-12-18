@@ -11,7 +11,8 @@
 #   2. write its true sweep positions       (sweep_truth_bed.py -> <run>/bed)
 #   3. make the released files              (package.sh -> package/<name>/<chrom>.{vcf.gz,sweeps.bed})
 #
-# Run from any directory with the environment in environment.yaml active:
+# Run from any directory with the environment from environment_sweeps_2025.yml
+# (repository root) active:
 #   bash run_released_sweeps.sh
 set -euo pipefail
 cd "$(dirname "$0")"

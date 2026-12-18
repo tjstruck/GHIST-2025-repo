@@ -1,0 +1,44 @@
+# Environment for the sweep challenges (simulation_scripts/sweeps/): the packages the sweep
+# scripts use, at the versions of the HPC env that reproduced all eight released sweep runs.
+#
+# Source: /xdisk/rgutenk/tjstruck/software/micromamba/envs/dadi-tools/envs/ghist_sweeps on the HPC,
+# as `conda list` showed it on 2026-12-17. With that env, run_released_sweeps.sh (Puma job 25079736)
+# reproduced every released sweep VCF and truth bed.
+#   - Every run's tree sequence records SLiM 4.3, msprime 1.3.4, tskit 0.6.2, GSL 2.6 and Python 3.10.0.
+#     GSL 2.6 is the version msprime reports; the env's conda gsl (2.7) isn't listed here.
+#   - That job ran `module load slim` after activating the env, so SLiM came from the HPC module
+#     system, which was SLiM 4.3 at the time. The env's own conda slim is also 4.3.
+#   - The released runs themselves record only "##source=tskit 0.6.2" in their VCFs.
+#
+# Started from environment.yaml in nspope/sweep-sims-ghist (commit 35922da), which had no msprime pin.
+# Packages the sweep scripts here don't use are left out: sweepfinder2, bcftools, polars, jupyterlab,
+# ipykernel, cairosvg and lets-plot (SweepFinder, diagnostic plots and notebooks in that repo).
+#
+# Create on the HPC (from the repository root):
+#   micromamba env create -f environment_sweeps_2025.yml
+name: ghist2025_sweeps
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  # Conda packages, versions and builds from the HPC env
+  - python=3.10.0=h543edf9_3_cpython
+  - slim=4.3=h5888daf_2
+  - numpy=2.2.4=py310hefbff90_0
+  - tszip=0.2.3=pyhd8ed1ab_0
+  - pyyaml=6.0.3=py310h3406613_1
+  - pysam=0.22.1=py310h64e62c9_3    # writes and indexes each run's vcf.gz
+  - htslib=1.23=h566b1c6_0          # bgzip in package.sh
+  - bedtools=2.31.1=h13024bc_3      # package.sh
+  - matplotlib=3.9.2=py310hff52083_2  # plotting only (dem.png)
+  - pip
+  # Pip packages in the HPC env (`conda list` channel "pypi"), including tskit.
+  - pip:
+      - tskit==0.6.2
+      - msprime==1.3.4
+      - stdpopsim==0.3.0
+      - pyslim==1.1.0
+      - demes==0.2.3
+      - scipy==1.15.3
+      - scikit-allel==1.3.13          # sanity-check.py in package.sh
+      - demesdraw==0.4.0              # plotting only (dem.png)

@@ -111,11 +111,14 @@ made the released VCFs. The Synapse truth files give different rates:
 `simulation_scripts/sweeps/` holds what is needed to remake the released sweep
 data. Most files are copied unchanged from
 [nspope/sweep-sims-ghist](https://github.com/nspope/sweep-sims-ghist) at commit
-35922da. `sweep_truth_bed.py` and `run_released_sweeps.sh` were added here, and
-`environment.yaml` adds a pin of msprime 1.3.4.
+35922da. `sweep_truth_bed.py` and `run_released_sweeps.sh` were added here. The
+environment is `environment_sweeps_2025.yml` at the repository root: the packages
+these scripts use, at the versions of the HPC environment that reproduced the
+released runs. It is separate from `environment_demog_2025.yml`, which has
+different SLiM, msprime, Python and numpy versions.
 
 ```bash
-conda env create -f simulation_scripts/sweeps/environment.yaml   # env "ghist_sweeps"
+micromamba env create -f environment_sweeps_2025.yml   # env "ghist2025_sweeps"
 bash simulation_scripts/sweeps/run_released_sweeps.sh
 ```
 
@@ -172,8 +175,9 @@ All eight released runs reproduce with these scripts, re-run with
 - **Software:**
   - Every run's tree sequence records SLiM 4.3, msprime 1.3.4, tskit 0.6.2,
     GSL 2.6 and Python 3.10.0.
-  - The environment met every pin in `environment.yaml`. SLiM came from the
-    HPC's module system (`module load slim`).
+  - `environment_sweeps_2025.yml` has that environment's versions of the
+    packages the scripts use. SLiM came from the HPC's module system
+    (`module load slim`).
   - The released runs' msprime version isn't recorded: their tree sequences
     weren't kept, and the VCF headers name only tskit 0.6.2.
 
