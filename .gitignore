@@ -10,3 +10,7 @@ __pycache__/
 
 # R session history
 .Rhistory
+
+# Sweep simulation outputs (simulation_scripts/sweeps/run_released_sweeps.sh)
+simulation_scripts/sweeps/sims-*/
+simulation_scripts/sweeps/package/

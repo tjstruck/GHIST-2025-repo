@@ -16,7 +16,8 @@ final dataset.
 
 | Path | Contents |
 |---|---|
-| `simulation_scripts/` | Simulation scripts for the five demographic challenges, and their stdpopsim models |
+| `simulation_scripts/demography/` | Simulation scripts for the five demographic challenges, and their stdpopsim models |
+| `simulation_scripts/sweeps/` | Simulation and packaging scripts for the four sweep challenges |
 | `processing_scripts/` | Turn raw simulated VCFs into the released VCFs |
 | `scoring_scripts/` | Standalone copies of the scoring functions, each with an example call |
 | `results_analysis/` | Truth files, final submissions, scoring, and the paper's tables and figures |
@@ -28,9 +29,9 @@ From an empty working directory on x86-64 Linux:
 
 ```bash
 for t in 1 2; do
-  SLURM_ARRAY_TASK_ID=$t python simulation_scripts/sim_GHIST_bottleneck_2025.py
-  SLURM_ARRAY_TASK_ID=$t python simulation_scripts/sim_GHIST_secondary_contact_2025.py
-  SLURM_ARRAY_TASK_ID=$t python simulation_scripts/sim_GHIST_admix_2025.py
+  SLURM_ARRAY_TASK_ID=$t python simulation_scripts/demography/sim_GHIST_bottleneck_2025.py
+  SLURM_ARRAY_TASK_ID=$t python simulation_scripts/demography/sim_GHIST_secondary_contact_2025.py
+  SLURM_ARRAY_TASK_ID=$t python simulation_scripts/demography/sim_GHIST_admix_2025.py
 done
 bash processing_scripts/neutral_anno1_rehead-vcfs.sh
 python processing_scripts/neutral_anno2_annotate_vcf_files.py   # needs Python >= 3.12
@@ -51,7 +52,7 @@ labels (macOS `qsort` is not stable), so the VCFs don't match.
 
 ## Background-selection challenges (Growth, Split Migration)
 
-`simulation_scripts/sim_GHIST_BGS_demography_sims_2025.py` is a SLURM array of
+`simulation_scripts/demography/sim_GHIST_BGS_demography_sims_2025.py` is a SLURM array of
 32 tasks:
 
 - 2 challenges × testing and final × 4 arms.
@@ -73,11 +74,11 @@ builds that file from the Ensembl release 104 *D. melanogaster* GFF3. It needs
 `wget`, `gffread`, BEDOPS `gff2bed` and `bedtools`.
 
 The models are stdpopsim DroMel models named `AfricanGrowth_{testing,final}_10kPop`
-and `SplitMig_{testing,final}_20kPop`:
+and `SplitMig_{testing,final}_20kPop`, in `simulation_scripts/demography/`:
 
 - `ghist_models/` is the package the simulation script imports. Importing it
   registers the GHIST models with a stock stdpopsim install, so no patched
-  stdpopsim is needed. Run the script from `simulation_scripts/`, or put that
+  stdpopsim is needed. Run the script from `simulation_scripts/demography/`, or put that
   folder on `PYTHONPATH`. Under SLURM, the script adds `$SLURM_SUBMIT_DIR` to the
   module path.
 - `demographic_models.py` is stdpopsim's DroMel catalog file with the GHIST
@@ -104,6 +105,64 @@ made the released VCFs. The Synapse truth files give different rates:
 - **Growth:** not yet re-run with the July 2025 software.
 - **Newer software:** with SLiM 5.2, msprime 1.4.1 and tskit 1.0.2, neither Growth
   nor Split Migration matched.
+
+## Sweep challenges (Single Sweep, Multiple Sweep)
+
+`simulation_scripts/sweeps/` holds what is needed to remake the released sweep
+data. Most files are copied unchanged from
+[nspope/sweep-sims-ghist](https://github.com/nspope/sweep-sims-ghist) at commit
+35922da. `sweep_truth_bed.py` and `run_released_sweeps.sh` were added here, and
+`environment.yaml` adds a pin of msprime 1.3.4.
+
+```bash
+conda env create -f simulation_scripts/sweeps/environment.yaml   # env "ghist_sweeps"
+bash simulation_scripts/sweeps/run_released_sweeps.sh
+```
+
+`run_released_sweeps.sh` works in `simulation_scripts/sweeps/` and runs three
+steps:
+
+1. **Simulate** the eight released runs: each challenge on chromosome 21
+   (testing) and 15 (final). The flags and seeds are those of the sweep repo's
+   `scenario-*.sh` scripts.
+   - `homsap-sweeps.py` makes the single-sweep runs and
+     `homsap-sweeps-au-naturale.py` the multiple-sweep runs. Both import
+     `lib/demographic_models.py`.
+   - Each run writes `sims-*/<scenario>/chr<N>/<seed>/`, holding the tree
+     sequence (`tsz`), `vcf.gz`, and the run's arguments (`yml`).
+2. **Write the true sweep positions** of each run to `bed`, with
+   `sweep_truth_bed.py`. Its code is the bed-writing part of the sweep repo's
+   `plot-diagnostics.py`, copied verbatim, so SweepFinder isn't needed.
+3. **Package** with `package.sh`, which reads `package.txt`. It sets the
+   chromosome name, removes variant IDs, drops sites that don't segregate in the
+   sample (`sanity-check.py`, `bedtools`), and shifts the bed to 0-based. It
+   writes `package/<name>/<chrom>.vcf.gz` and `<chrom>.sweeps.bed`.
+
+| `package/` folder | Challenge | Demography | Background selection | Synapse VCF prefix |
+|---|---|---|---|---|
+| `constant-onesweep` | Single Sweep | constant | no | `GHIST_2025_singlesweep` |
+| `bottleneck-onesweep` | Single Sweep with BGS | constant | yes | `GHIST_2025_singlesweep.growth_bg` |
+| `constant-multisweep` | Multiple Sweep | constant | yes | `GHIST_2025_multisweep` |
+| `bottleneck-multisweep` | Multiple Sweep with BGS | CHB, OutOfAfrica_4J17 | yes | `GHIST_2025_multisweep.growth_bg` |
+
+- The Synapse VCFs are `<prefix>.21.testing.vcf.gz` and `<prefix>.15.final.vcf.gz`.
+  The sweep repo's packaged VCFs are identical to them after decompression.
+- Its packaged `sweeps.bed` files are byte-identical to the sweep truth files.
+- The demography and background-selection columns come from each released run's
+  `yml`. Despite the folder names, only Multiple Sweep with BGS used the CHB
+  model, and the plain Multiple Sweep data also have background selection.
+- The two released Multiple Sweep with BGS runs recorded
+  `perturb_demography: false` instead of a `demography` argument. They were
+  made with a version of `homsap-sweeps-au-naturale.py` that isn't in the sweep
+  repo's history. The script here uses `--demography ooa`, stdpopsim's
+  unperturbed OutOfAfrica_4J17, as the sweep repo's scenario script does. The
+  other six runs recorded the same arguments the script here passes.
+- Both Multiple Sweep with BGS runs have been re-run on the HPC with the same
+  script and arguments as here, and msprime 1.3.4. The re-run's `bed` files
+  are byte-identical to the released runs'. Its VCFs equal the released VCFs
+  once sites that don't segregate in the sample are dropped, as `package.sh`
+  does. The released runs' msprime version isn't recorded.
+- The other six runs haven't been re-run yet.
 
 ## Truth files
 

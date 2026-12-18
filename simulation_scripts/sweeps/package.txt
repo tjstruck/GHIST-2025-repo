@@ -1,0 +1,8 @@
+sims-constant/onesweep-no-bgs/chr15/700661  package/constant-onesweep  15
+sims-constant/onesweep-no-bgs/chr21/294341  package/constant-onesweep  21
+sims-constant/recurrent-with-bgs/chr15/7980100  package/constant-multisweep  15
+sims-constant/recurrent-with-bgs/chr21/8880009  package/constant-multisweep  21
+sims-ooa-chb/onesweep-with-bgs/chr15/34000084 package/bottleneck-onesweep  15
+sims-ooa-chb/onesweep-with-bgs/chr21/34000084  package/bottleneck-onesweep  21
+sims-ooa-chb/recurrent-with-bgs/chr15/10240142241 package/bottleneck-multisweep  15
+sims-ooa-chb/recurrent-with-bgs/chr21/798123 package/bottleneck-multisweep  21

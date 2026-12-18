@@ -144,7 +144,7 @@ for chrom in ["2L", "2R", "3L", "3R"]:
     cds_positions_dict[chrom] = len(cds_positions)
 
     # Run directories written by
-    # simulation_scripts/sim_GHIST_BGS_demography_sims_2025.py, which now writes to
+    # simulation_scripts/demography/sim_GHIST_BGS_demography_sims_2025.py, which now writes to
     # SIM_DIR as GHIST_2025-<dem>-shape_<s>-scale_<s_s>-recombScale_<r>-<n>xNe.
     # Earlier layouts sat in the working directory and ended in "-1xScale"; the
     # pattern below matches either, and both AfricanGrowth and SplitMig.

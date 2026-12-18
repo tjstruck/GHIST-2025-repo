@@ -14,8 +14,8 @@
 # stdpopsim is not installed here. In July 2025 it was an editable pip install of
 # /xdisk/rgutenk/tjstruck/synapse_2025/software/stdpopsim (version 0.1.dev1590+g663f8f3.d20250629);
 # only that checkout's _version.py has changed since 2025-07-11.
-# simulation_scripts/sim_GHIST_BGS_demography_sims_2025.py registers the GHIST models itself through
-# simulation_scripts/ghist_models/, so it needs a stdpopsim install alongside this environment.
+# simulation_scripts/demography/sim_GHIST_BGS_demography_sims_2025.py registers the GHIST models itself through
+# simulation_scripts/demography/ghist_models/, so it needs a stdpopsim install alongside this environment.
 #
 # Create on the HPC (from the repository root):
 #   micromamba env create -f environment_demog_2025.yml
