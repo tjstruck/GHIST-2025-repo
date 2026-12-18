@@ -155,14 +155,27 @@ steps:
   `perturb_demography: false` instead of a `demography` argument. They were
   made with a version of `homsap-sweeps-au-naturale.py` that isn't in the sweep
   repo's history. The script here uses `--demography ooa`, stdpopsim's
-  unperturbed OutOfAfrica_4J17, as the sweep repo's scenario script does. The
-  other six runs recorded the same arguments the script here passes.
-- Both Multiple Sweep with BGS runs have been re-run on the HPC with the same
-  script and arguments as here, and msprime 1.3.4. The re-run's `bed` files
-  are byte-identical to the released runs'. Its VCFs equal the released VCFs
-  once sites that don't segregate in the sample are dropped, as `package.sh`
-  does. The released runs' msprime version isn't recorded.
-- The other six runs haven't been re-run yet.
+  unperturbed OutOfAfrica_4J17, as the sweep repo's scenario script does. It
+  still reproduces their data (below). The other six runs recorded the same
+  arguments the script here passes.
+
+### What has reproduced
+
+All eight released runs reproduce with these scripts, re-run with
+`run_released_sweeps.sh` on x86-64 Linux:
+
+- **VCFs:** all eight packaged VCFs are identical to the Synapse VCFs after
+  decompression. Six are also byte-identical compressed; the two
+  `GHIST_2025_singlesweep` VCFs are not.
+- **Truth files:** all eight packaged `sweeps.bed` files are byte-identical to
+  the Synapse sweep truth files.
+- **Software:**
+  - Every run's tree sequence records SLiM 4.3, msprime 1.3.4, tskit 0.6.2,
+    GSL 2.6 and Python 3.10.0.
+  - The environment met every pin in `environment.yaml`. SLiM came from the
+    HPC's module system (`module load slim`).
+  - The released runs' msprime version isn't recorded: their tree sequences
+    weren't kept, and the VCF headers name only tskit 0.6.2.
 
 ## Truth files
 
