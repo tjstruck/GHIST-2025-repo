@@ -80,6 +80,20 @@ directory it runs in. `processing_scripts/anno_introns/make_introns_bed.sh`
 builds that file from the Ensembl release 104 *D. melanogaster* GFF3. It needs
 `wget`, `gffread`, BEDOPS `gff2bed` and `bedtools`.
 
+That leaves one annotated VCF per arm. Join the four arms and compress them to get
+the released files, from the folder that holds `simulation_files/`:
+
+```bash
+join_arms() {  # model, dataset, challenge
+  bcftools concat simulation_files/GHIST_2025-$1-shape_0.21-*/$1.{2L,2R,3L,3R}.$2.anno.vcf |
+    bgzip -c > GHIST_2025_$3.$2.vcf.gz
+}
+join_arms AfricanGrowth_testing_10kPop testing growth
+join_arms AfricanGrowth_final_10kPop final growth
+join_arms SplitMig_testing_20kPop testing split_migration
+join_arms SplitMig_final_20kPop final split_migration
+```
+
 The models are stdpopsim DroMel models named `AfricanGrowth_{testing,final}_10kPop`
 and `SplitMig_{testing,final}_20kPop`, in `simulation_scripts/demography/`:
 
