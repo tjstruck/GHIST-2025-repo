@@ -3,7 +3,7 @@
 Stage 5 of the background-selection demography pipeline: collect the dadi-cli fits
 into one analysis table per demographic model.
 
-Reads the `.InferDM.opts.<N>` files written by run_dadi_fits.py and writes
+Reads the `.InferDM.opts.<N>` files written by run_dadi_fits.sh and writes
 `analysis/table_<model>.tsv`, one row per class of sites plus a truth row. The
 RRMSE table in the paper is taken from these.
 
@@ -127,7 +127,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--infer-dir", default=default_infer,
-                    help="directory of .opts files from run_dadi_fits.py (default: %(default)s)")
+                    help="directory of .opts files from run_dadi_fits.sh (default: %(default)s)")
     ap.add_argument("--out-dir", default=os.path.join(here, "analysis"),
                     help="where to write table_<model>.tsv (default: %(default)s)")
     args = ap.parse_args()

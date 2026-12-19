@@ -23,8 +23,8 @@ start from the repository root.
 | 0 | Annotation BEDs | `../processing_scripts/anno_introns/make_introns_bed.sh` | Ensembl release 104 GFF3 | `cds.bed`, `exons.bed`, `utrs.bed`, `introns.bed`, `transcripts.bed` |
 | 1 | Simulate | `../simulation_scripts/demography/sim_GHIST_BGS_demography_sims_2025.py` | stdpopsim + `ghist_models` | `simulation_files/GHIST_2025-*/…raw.vcf`, `.trees` |
 | 2 | Annotate | `../processing_scripts/bgs_annoPipeLine_python.py` | stage 1 VCFs, stage 0 BEDs | `…anno.vcf` with `Variant_type` |
-| 3 | Spectra | `make_sfs.py` | stage 2 VCFs | `SFS/sfs_*.fs` |
-| 4 | Fit | `run_dadi_fits.py` | `SFS/*.fs` | `infer_fids/*.InferDM.opts.<N>` |
+| 3 | Spectra | `make_sfs.sh` | stage 2 VCFs | `SFS/sfs_*.fs` |
+| 4 | Fit | `run_dadi_fits.sh` | `SFS/*.fs` | `infer_fids/*.InferDM.opts.<N>` |
 | 5 | Tables | `make_analysis_tables.py` | `infer_fids/*.InferDM.opts.<N>` | `analysis/table_<model>.tsv` |
 
 `analysis/table_<model>.tsv` is the artifact the paper's RRMSE table is derived
@@ -77,30 +77,29 @@ script also writes the sample lists to `vcf_to_sfs_files/`, which stage 3 reads.
 
 ```bash
 cd bgs_analysis
-python make_sfs.py --all \
-  --sim-dir ../simulation_scripts/demography/simulation_files \
-  --popfile-dir ../processing_scripts/anno_introns/vcf_to_sfs_files
+bash make_sfs.sh ../simulation_scripts/demography/simulation_files \
+  ../processing_scripts/anno_introns/vcf_to_sfs_files
 ```
 
-Concatenates the four arms, splits by `Variant_type`, and writes one spectrum per
-class. Control runs give a single all-sites spectrum labelled `nodfe`.
-Projections default to the full sample size read from the population file, which
-gives 64 for Growth and 24 and 46 for Split Migration.
+Concatenates the four arms, splits by `Variant_type`, and runs `dadi-cli
+GenerateFs` on each class. Control runs give a single all-sites spectrum labelled
+`nodfe`. Projections are the full sample sizes: 64 for Growth, and 24 and 46 for
+Split Migration. Run it from `bgs_analysis/`: it writes to `SFS/` in the current
+folder, replacing spectra already there.
 
 ### 4. Fit
 
 ```bash
 cd bgs_analysis
-python run_dadi_fits.py --all
-python run_dadi_fits.py --index $SLURM_ARRAY_TASK_ID
-python run_dadi_fits.py --all --restarts 20        # quicker
+bash run_dadi_fits.sh
+bash run_dadi_fits.sh --optimizations 20 --cpus 8   # quicker, on 8 processes
 ```
 
-Runs `dadi-cli InferDM` on each spectrum: `two_epoch` for the one-population
-spectra, `split_mig` for the two-population ones, 100 restarts by default. Each
-run writes a new numbered file with one line per restart, and stage 5 reads them
-all, so runs accumulate rather than overwrite. The fits in `infer_fids/` are 10
-restarts per spectrum.
+Runs `dadi-cli InferDM` on each spectrum in `SFS/`: `two_epoch` for Growth,
+`split_mig` for Split Migration, 100 restarts by default. Options given to the
+script are passed on to `dadi-cli InferDM`. Each run writes a new numbered file
+with one line per restart, and stage 5 reads them all, so runs accumulate rather
+than overwrite. The fits in `infer_fids/` are 10 restarts per spectrum.
 
 The fits have no ancestral-state misidentification parameter (`--nomisid`),
 because the ancestral states of simulated data are known.
@@ -133,10 +132,10 @@ submitted.
 
 | Stage | Needs |
 | --- | --- |
-| 1 | `environment_demog_2025.yml` and stdpopsim; see the main README |
+| 1 | `environment_demog_2025.yml`; see the main README |
 | 2 | stdpopsim, tskit, dadi, matplotlib, and `bcftools` on the `PATH` |
-| 3 | dadi, and `bcftools` on the `PATH` |
-| 4 | dadi-cli, dadi |
+| 3 | dadi-cli, and `bcftools` on the `PATH` |
+| 4 | dadi-cli |
 | 5 | numpy |
 
 The fits here used dadi-cli 0.9.14, dadi 2.4.5 and nlopt 2.10.0.
