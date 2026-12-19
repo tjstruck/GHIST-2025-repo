@@ -77,7 +77,7 @@ chromosomes and annotates the VCFs. It reads run folders from `$GHIST_SIM_DIR`
 The pipeline also reads `../anno_introns/transcripts.bed`, relative to the
 directory it runs in. `processing_scripts/anno_introns/make_introns_bed.sh`
 builds that file from the Ensembl release 104 *D. melanogaster* GFF3. It needs
-`wget`, `gffread`, BEDOPS `gff2bed` and `bedtools`.
+`wget` and BEDOPS `gff2bed`.
 
 That leaves one annotated VCF per arm. Join the four arms and compress them to get
 the released files, from the folder that holds `simulation_files/`:

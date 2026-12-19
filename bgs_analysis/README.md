@@ -20,9 +20,9 @@ start from the repository root.
 
 | # | Stage | Script | Reads | Writes |
 | --- | --- | --- | --- | --- |
-| 0 | Annotation BEDs | `../processing_scripts/anno_introns/make_introns_bed.sh` | Ensembl release 104 GFF3 | `cds.bed`, `exons.bed`, `utrs.bed`, `introns.bed`, `transcripts.bed` |
+| 0 | Transcript BED | `../processing_scripts/anno_introns/make_introns_bed.sh` | Ensembl release 104 GFF3 | `transcripts.bed` |
 | 1 | Simulate | `../simulation_scripts/demography/sim_GHIST_BGS_demography_sims_2025.py` | stdpopsim + `ghist_models` | `simulation_files/GHIST_2025-*/…raw.vcf`, `.trees` |
-| 2 | Annotate | `../processing_scripts/bgs_annoPipeLine_python.py` | stage 1 VCFs, stage 0 BEDs | `…anno.vcf` with `Variant_type` |
+| 2 | Annotate | `../processing_scripts/bgs_annoPipeLine_python.py` | stage 1 VCFs, stage 0 BED | `…anno.vcf` with `Variant_type` |
 | 3 | Spectra | `make_sfs.sh` | stage 2 VCFs | `SFS/sfs_*.fs` |
 | 4 | Fit | `run_dadi_fits.sh` | `SFS/*.fs` | `infer_fids/*.InferDM.opts.<N>` |
 | 5 | Tables | `make_analysis_tables.py` | `infer_fids/*.InferDM.opts.<N>` | `analysis/table_<model>.tsv` |
@@ -30,20 +30,21 @@ start from the repository root.
 `analysis/table_<model>.tsv` is the artifact the paper's RRMSE table is derived
 from.
 
-### 0. Annotation BEDs
+### 0. Transcript BED
 
 ```bash
 cd processing_scripts/anno_introns && ./make_introns_bed.sh
 ```
 
-Downloads the Ensembl BDGP6.32.104 GFF3 and builds the interval files. Stage 2
-uses only `transcripts.bed`. Needs `wget`, `gffread`, `gff2bed` (BEDOPS) and
-`bedtools`.
+Downloads the Ensembl BDGP6.32.104 GFF3 and builds `transcripts.bed`, the
+transcript spans stage 2 uses. Needs `wget` and `gff2bed` (BEDOPS).
 
 ### 1. Simulate
 
 ```bash
-cd simulation_scripts/demography && sbatch sim_GHIST_BGS_demography_sims_2025.py   # array 1-32
+cd simulation_scripts/demography
+mkdir -p hpc_output   # for the job logs; Slurm doesn't create it
+sbatch sim_GHIST_BGS_demography_sims_2025.py   # array 1-32
 ```
 
 32 runs: 4 demographic models x 4 chromosome arms x 2 DFE conditions. The second
@@ -91,6 +92,7 @@ folder, replacing spectra already there.
 
 ```bash
 cd bgs_analysis
+mv infer_fids infer_fids_committed   # when fitting new simulations
 bash run_dadi_fits.sh
 bash run_dadi_fits.sh --optimizations 20 --cpus 8   # quicker, on 8 processes
 ```
@@ -99,7 +101,9 @@ Runs `dadi-cli InferDM` on each spectrum in `SFS/`: `two_epoch` for Growth,
 `split_mig` for Split Migration, 100 restarts by default. Options given to the
 script are passed on to `dadi-cli InferDM`. Each run writes a new numbered file
 with one line per restart, and stage 5 reads them all, so runs accumulate rather
-than overwrite. The fits in `infer_fids/` are 10 restarts per spectrum.
+than overwrite. Move the committed fits aside before fitting new simulations, or
+stage 5 can report an old fit in place of a new one. The committed fits in
+`infer_fids/` are 10 restarts per spectrum.
 
 The fits have no ancestral-state misidentification parameter (`--nomisid`),
 because the ancestral states of simulated data are known.
