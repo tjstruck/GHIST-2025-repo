@@ -17,7 +17,7 @@ final dataset.
 
 | Path | Contents |
 |---|---|
-| `simulation_scripts/demography/` | Simulation scripts for the five demographic challenges, and their stdpopsim models |
+| `simulation_scripts/demography/` | Simulation scripts for the five demographic challenges, and the Growth and Split Migration models (`ghist_models/`) |
 | `simulation_scripts/sweeps/` | Simulation and packaging scripts for the four sweep challenges |
 | `processing_scripts/` | Turn raw simulated VCFs into the released VCFs |
 | `scoring_scripts/` | Standalone copies of the scoring functions, each with an example call |
@@ -55,9 +55,8 @@ python processing_scripts/neutral_anno2_annotate_vcf_files.py   # needs Python >
 micromamba env create -f environment_demog_2025.yml   # env "ghist2025"
 ```
 
-The environment doesn't include stdpopsim, which the simulation script also
-needs; the file's header gives the version used. With SLiM 5.2, msprime 1.4.1
-and tskit 1.0.2, the released VCFs weren't reproduced.
+The environment includes an unmodified stdpopsim 0.3.0. With SLiM 5.2, msprime
+1.4.1 and tskit 1.0.2, the released VCFs weren't reproduced.
 
 `simulation_scripts/demography/sim_GHIST_BGS_demography_sims_2025.py` is a SLURM
 array of 32 tasks:
@@ -94,18 +93,13 @@ join_arms SplitMig_testing_20kPop testing split_migration
 join_arms SplitMig_final_20kPop final split_migration
 ```
 
-The models are stdpopsim DroMel models named `AfricanGrowth_{testing,final}_10kPop`
-and `SplitMig_{testing,final}_20kPop`, in `simulation_scripts/demography/`:
-
-- `ghist_models/` is the package the simulation script imports. Importing it
-  registers the GHIST models with a stock stdpopsim install, so no patched
-  stdpopsim is needed. Run the script from `simulation_scripts/demography/`, or
-  put that folder on `PYTHONPATH`. Under SLURM, the script adds
-  `$SLURM_SUBMIT_DIR` to the module path.
-- `demographic_models.py` is stdpopsim's DroMel catalog file with the GHIST
-  models added.
-- `demographic_models_just_models_for_GHIST.py` holds only the GHIST models,
-  for pasting into stdpopsim's catalog.
+The demographic models, `AfricanGrowth_{testing,final}_10kPop` and
+`SplitMig_{testing,final}_20kPop`, are defined in this repository, in
+`simulation_scripts/demography/ghist_models/`. The simulation script imports that
+package, which adds them to stdpopsim's *D. melanogaster* species while the script
+runs, so stdpopsim itself needs no changes. Run the script from
+`simulation_scripts/demography/`, or put that folder on `PYTHONPATH`. Under SLURM,
+the script adds `$SLURM_SUBMIT_DIR` to the module path.
 
 ## Sweep challenges (Single Sweep, Multiple Sweep)
 
