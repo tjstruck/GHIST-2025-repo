@@ -1,7 +1,7 @@
-model	recombination_scale	shape	scale	variant_type	log_likelihood	nu1	nu2	T	m	RRMSE	nu1_abs_delta	nu2_abs_delta	T_abs_delta	m_abs_delta	misid	theta
-SplitMig_final_20kPop	nan	nan	nan	truth	nan	1.0000	1.4004	0.1290	1.6740	nan	nan	nan	nan	nan	0	nan
-SplitMig_final_20kPop	0.5	0.21	0.00328	nodfe	-9531.3299	1.0651	1.4109	0.1398	1.6162	0.1118	0.0651	0.0105	0.0108	0.0578	0.0000	63132.8220
-SplitMig_final_20kPop	0.5	0.21	0.00328	nonsyn	-2331.9123	2.2112	2.9719	0.3467	0.8140	2.4163	1.2112	1.5715	0.2177	0.8600	0.0000	2955.0752
-SplitMig_final_20kPop	0.5	0.21	0.00328	syn	-2192.3806	1.1695	1.6494	0.1859	1.2761	0.5580	0.1695	0.2490	0.0569	0.3979	0.0000	2430.0439
-SplitMig_final_20kPop	0.5	0.21	0.00328	intronic	-4646.7614	1.1990	1.5899	0.1674	1.2440	0.4610	0.1990	0.1895	0.0384	0.4300	0.0000	24963.8776
-SplitMig_final_20kPop	0.5	0.21	0.00328	intergenic	-6226.9155	1.2250	1.6391	0.1687	1.2387	0.4920	0.2250	0.2387	0.0397	0.4353	0.0000	16427.0224
+model	recombination_scale	shape	scale	variant_type	log_likelihood	nu1	nu2	T	m	RRMSE	nu1_abs_delta	nu2_abs_delta	T_abs_delta	m_abs_delta	theta
+SplitMig_final_20kPop	nan	nan	nan	truth	nan	1.0000	1.4004	0.1290	1.6740	nan	nan	nan	nan	nan	nan
+SplitMig_final_20kPop	0.5	0.21	0.00328	nodfe	-9531.3299	1.0651	1.4109	0.1398	1.6162	0.1120	0.0651	0.0106	0.0108	0.0578	63132.3563
+SplitMig_final_20kPop	0.5	0.21	0.00328	nonsyn	-2331.9122	2.2115	2.9723	0.3468	0.8138	2.4172	1.2115	1.5719	0.2178	0.8602	2954.7457
+SplitMig_final_20kPop	0.5	0.21	0.00328	syn	-2192.3806	1.1695	1.6494	0.1859	1.2761	0.5580	0.1695	0.2490	0.0569	0.3979	2430.0406
+SplitMig_final_20kPop	0.5	0.21	0.00328	intronic	-4646.7614	1.1989	1.5895	0.1676	1.2470	0.4608	0.1989	0.1891	0.0386	0.4269	24959.1129
+SplitMig_final_20kPop	0.5	0.21	0.00328	intergenic	-6226.9154	1.2250	1.6393	0.1688	1.2386	0.4923	0.2250	0.2390	0.0398	0.4354	16426.4192

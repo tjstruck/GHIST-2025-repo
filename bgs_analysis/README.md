@@ -24,8 +24,8 @@ start from the repository root.
 | 1 | Simulate | `../simulation_scripts/demography/sim_GHIST_BGS_demography_sims_2025.py` | stdpopsim + `ghist_models` | `simulation_files/GHIST_2025-*/…raw.vcf`, `.trees` |
 | 2 | Annotate | `../processing_scripts/bgs_annoPipeLine_python.py` | stage 1 VCFs, stage 0 BEDs | `…anno.vcf` with `Variant_type` |
 | 3 | Spectra | `make_sfs.py` | stage 2 VCFs | `SFS/sfs_*.fs` |
-| 4 | Fit | `run_dadi_fits.py` | `SFS/*.fs` | `infer_fids/*.opts` |
-| 5 | Tables | `make_analysis_tables.py` | `infer_fids/*.opts` | `analysis/table_<model>.tsv` |
+| 4 | Fit | `run_dadi_fits.py` | `SFS/*.fs` | `infer_fids/*.InferDM.opts.<N>` |
+| 5 | Tables | `make_analysis_tables.py` | `infer_fids/*.InferDM.opts.<N>` | `analysis/table_<model>.tsv` |
 
 `analysis/table_<model>.tsv` is the artifact the paper's RRMSE table is derived
 from.
@@ -96,14 +96,14 @@ python run_dadi_fits.py --index $SLURM_ARRAY_TASK_ID
 python run_dadi_fits.py --all --restarts 20        # quicker
 ```
 
-`two_epoch` for the one-population spectra, `split_mig` for the two-population
-ones, each wrapped for ancestral-state misidentification and extrapolation, 100
-restarts by default. Each restart appends one line to the `.opts` file, so runs
-accumulate rather than overwrite. The fits in `infer_fids/` are 10 restarts per
-spectrum.
+Runs `dadi-cli InferDM` on each spectrum: `two_epoch` for the one-population
+spectra, `split_mig` for the two-population ones, 100 restarts by default. Each
+run writes a new numbered file with one line per restart, and stage 5 reads them
+all, so runs accumulate rather than overwrite. The fits in `infer_fids/` are 10
+restarts per spectrum.
 
-Misidentification is fixed at 0, because the ancestral states of simulated data
-are known.
+The fits have no ancestral-state misidentification parameter (`--nomisid`),
+because the ancestral states of simulated data are known.
 
 **The optimizations are intentionally not deterministic.** Each restart perturbs
 its starting parameters randomly, and agreement across restarts is what gives
@@ -136,10 +136,10 @@ submitted.
 | 1 | `environment_demog_2025.yml` and stdpopsim; see the main README |
 | 2 | stdpopsim, tskit, dadi, matplotlib, and `bcftools` on the `PATH` |
 | 3 | dadi, and `bcftools` on the `PATH` |
-| 4 | dadi, nlopt |
+| 4 | dadi-cli, dadi |
 | 5 | numpy |
 
-The fits here used dadi 2.4.5 and nlopt 2.10.0.
+The fits here used dadi-cli 0.9.14, dadi 2.4.5 and nlopt 2.10.0.
 
 The simulations use a fixed SLiM seed (248), but the software versions matter
 too: with SLiM 5.2, msprime 1.4.1 and tskit 1.0.2, the released VCFs weren't

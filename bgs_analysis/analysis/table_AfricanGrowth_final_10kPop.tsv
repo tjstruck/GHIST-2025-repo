@@ -1,7 +1,7 @@
-model	recombination_scale	shape	scale	variant_type	log_likelihood	nu	T	RRMSE	nu_abs_delta	T_abs_delta	misid	theta
-AfricanGrowth_final_10kPop	nan	nan	nan	truth	nan	2.5227	0.0787	nan	nan	nan	0	nan
-AfricanGrowth_final_10kPop	1	0.21	0.00328	nodfe	-1497.7292	2.7334	0.0840	0.1070	0.2107	0.0053	0.0000	127008.7549
-AfricanGrowth_final_10kPop	1	0.21	0.00328	nonsyn	-337.8110	5.6159	0.2674	2.6917	3.0932	0.1887	0.0000	6162.1315
-AfricanGrowth_final_10kPop	1	0.21	0.00328	syn	-274.5929	3.4582	0.1386	0.8459	0.9355	0.0599	0.0000	4339.9628
-AfricanGrowth_final_10kPop	1	0.21	0.00328	intronic	-531.0133	3.3223	0.1267	0.6867	0.7996	0.0480	0.0000	45429.3850
-AfricanGrowth_final_10kPop	1	0.21	0.00328	intergenic	-1019.1753	3.5986	0.1210	0.6856	1.0759	0.0423	0.0000	29356.9250
+model	recombination_scale	shape	scale	variant_type	log_likelihood	nu	T	RRMSE	nu_abs_delta	T_abs_delta	theta
+AfricanGrowth_final_10kPop	nan	nan	nan	truth	nan	2.5227	0.0787	nan	nan	nan	nan
+AfricanGrowth_final_10kPop	1	0.21	0.00328	nodfe	-1497.7292	2.7334	0.0840	0.1069	0.2107	0.0053	127008.7500
+AfricanGrowth_final_10kPop	1	0.21	0.00328	nonsyn	-337.8110	5.6160	0.2674	2.6915	3.0933	0.1886	6162.1141
+AfricanGrowth_final_10kPop	1	0.21	0.00328	syn	-274.5929	3.4582	0.1386	0.8463	0.9354	0.0599	4339.9657
+AfricanGrowth_final_10kPop	1	0.21	0.00328	intronic	-531.0133	3.3223	0.1267	0.6863	0.7996	0.0479	45429.4957
+AfricanGrowth_final_10kPop	1	0.21	0.00328	intergenic	-1019.1753	3.5986	0.1210	0.6854	1.0759	0.0422	29356.9295

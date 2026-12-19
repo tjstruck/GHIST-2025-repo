@@ -1,9 +1,9 @@
 #!/usr/bin/env python
 """
-Stage 5 of the background-selection demography pipeline: collect the dadi fits
+Stage 5 of the background-selection demography pipeline: collect the dadi-cli fits
 into one analysis table per demographic model.
 
-Reads the `.opts` files written by run_dadi_fits.py and writes
+Reads the `.InferDM.opts.<N>` files written by run_dadi_fits.py and writes
 `analysis/table_<model>.tsv`, one row per class of sites plus a truth row. The
 RRMSE table in the paper is taken from these.
 
@@ -12,8 +12,7 @@ submissions, defined identically in `scoring_scripts/scoring_yaml.py`:
 
     RRMSE = sqrt( sum_i ( (true_i - pred_i) / true_i )^2 )
 
-Truth entries equal to zero (the misid term) are skipped. For each spectrum the
-script also prints how many restarts came within one log-likelihood unit of the
+For each spectrum the script also prints how many restarts came within one log-likelihood unit of the
 best. If few did, the fit has not converged and its RRMSE should not be used.
 
 Usage
@@ -22,19 +21,20 @@ Usage
 """
 
 import argparse
+import glob
 import os
 import sys
 
 import numpy as np
 
 def growth_truth(n_anc, n_now, t):
-    """Simulated Growth model in dadi units: nu, T in 2*N_anc generations, misid."""
-    return [n_now / n_anc, t / (2 * n_anc), 0]
+    """Simulated Growth model in dadi units: nu, T in 2*N_anc generations."""
+    return [n_now / n_anc, t / (2 * n_anc)]
 
 
 def split_truth(n_afr, n_eur, t, m):
     """Simulated Split Migration model in dadi units, relative to the African size."""
-    return [1, n_eur / n_afr, t / (2 * n_afr), 2 * n_afr * m, 0]
+    return [1, n_eur / n_afr, t / (2 * n_afr), 2 * n_afr * m]
 
 
 # Sizes, generations and migration rates of the released simulations, as in
@@ -64,23 +64,23 @@ CLASSES = [
 
 def relative_root_mean_squared_error(true, pred):
     true, pred = np.asarray(true, float), np.asarray(pred, float)
-    keep = true != 0
-    return float(np.sqrt(np.sum(np.square((true[keep] - pred[keep]) / true[keep]))))
+    return float(np.sqrt(np.sum(np.square((true - pred) / true))))
 
 
-def best_fit(path):
-    """Highest-likelihood run in a .opts file: (log-likelihood, params, theta, restarts
+def best_fit(paths):
+    """Highest-likelihood run in one spectrum's .opts files: (log-likelihood, params, theta, restarts
     within one log-likelihood unit of it, restarts)."""
     rows = []
-    with open(path) as handle:
-        for line in handle:
-            line = line.strip()
-            if not line or line.startswith("#"):
-                continue
-            try:
-                rows.append([float(x) for x in line.split()])
-            except ValueError:
-                continue
+    for path in paths:
+        with open(path) as handle:
+            for line in handle:
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                try:
+                    rows.append([float(x) for x in line.split()])
+                except ValueError:
+                    continue
     if not rows:
         return None
     best = max(rows, key=lambda r: r[0])
@@ -92,31 +92,32 @@ def build(model, spec, infer_dir):
     params, truth, scale = spec["params"], spec["truth"], spec["scale"]
     header = (["model", "recombination_scale", "shape", "scale", "variant_type",
                "log_likelihood"] + params + ["RRMSE"]
-              + [f"{p}_abs_delta" for p in params] + ["misid", "theta"])
+              + [f"{p}_abs_delta" for p in params] + ["theta"])
     nan = "nan"
-    rows = [[model, nan, nan, nan, "truth", nan] + [f"{v:.4f}" for v in truth[:-1]]
-            + [nan] + [nan] * len(params) + [str(truth[-1]), nan]]
+    rows = [[model, nan, nan, nan, "truth", nan] + [f"{v:.4f}" for v in truth]
+            + [nan] + [nan] * len(params) + [nan]]
 
     for label, tag in CLASSES:
-        path = os.path.join(infer_dir, f"{model}-1xScale-recombScale_{scale}-{tag}.opts")
-        if not os.path.exists(path):
-            print(f"  missing: {os.path.basename(path)}", file=sys.stderr)
+        stem = f"{model}-1xScale-recombScale_{scale}-{tag}"
+        paths = glob.glob(os.path.join(infer_dir, stem + ".InferDM.opts.*"))
+        if not paths:
+            print(f"  missing: {stem}", file=sys.stderr)
             continue
-        fit = best_fit(path)
+        fit = best_fit(paths)
         if fit is None:
-            print(f"  empty:   {os.path.basename(path)}", file=sys.stderr)
+            print(f"  empty:   {stem}", file=sys.stderr)
             continue
         ll, popt, theta, near, total = fit
         print(f"  {label:<10s} {near} of {total} restarts within 1 log-likelihood unit of the best")
         if len(popt) != len(truth):
-            print(f"  skipped: {os.path.basename(path)} has {len(popt)} parameters, "
+            print(f"  skipped: {stem} has {len(popt)} parameters, "
                   f"expected {len(truth)}", file=sys.stderr)
             continue
         rrmse = relative_root_mean_squared_error(truth, popt)
-        deltas = [abs(t - p) for t, p in zip(truth[:-1], popt[:-1])]
+        deltas = [abs(t - p) for t, p in zip(truth, popt)]
         rows.append([model, scale, SHAPE, DFE_SCALE, label, f"{ll:.4f}"]
-                    + [f"{v:.4f}" for v in popt[:-1]] + [f"{rrmse:.4f}"]
-                    + [f"{d:.4f}" for d in deltas] + [f"{popt[-1]:.4f}", f"{theta:.4f}"])
+                    + [f"{v:.4f}" for v in popt] + [f"{rrmse:.4f}"]
+                    + [f"{d:.4f}" for d in deltas] + [f"{theta:.4f}"])
     return header, rows
 
 
