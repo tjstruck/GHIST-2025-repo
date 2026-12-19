@@ -6,9 +6,9 @@
 # Outputs
 #   cds.bed          coding sequence
 #   exons.bed        exons (CDS + UTRs)
-#   transcripts.bed  whole mRNA/transcript spans
+#   transcripts.bed  whole mRNA/transcript spans  <- the one the pipeline reads
 #   utrs.bed         exons minus CDS, i.e. 5' and 3' UTRs
-#   introns.bed      transcripts minus exons  <- both read by the pipeline
+#   introns.bed      transcripts minus exons
 #
 # Introns are transcripts minus *exons*, not transcripts minus CDS. Subtracting
 # CDS would leave the UTRs behind, so UTR variants would be labelled intronic.

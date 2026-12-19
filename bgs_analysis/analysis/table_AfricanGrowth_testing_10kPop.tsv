@@ -1,0 +1,7 @@
+model	recombination_scale	shape	scale	variant_type	log_likelihood	nu	T	RRMSE	nu_abs_delta	T_abs_delta	misid	theta
+AfricanGrowth_testing_10kPop	nan	nan	nan	truth	nan	1.8421	0.0873	nan	nan	nan	0	nan
+AfricanGrowth_testing_10kPop	1	0.21	0.00328	nodfe	-2804.9705	1.8459	0.0888	0.0168	0.0038	0.0015	0.0000	154755.1670
+AfricanGrowth_testing_10kPop	1	0.21	0.00328	nonsyn	-351.4833	4.3852	0.2932	2.7315	2.5431	0.2059	0.0000	6838.0482
+AfricanGrowth_testing_10kPop	1	0.21	0.00328	syn	-270.6259	2.5212	0.1673	0.9869	0.6791	0.0800	0.0000	4928.9824
+AfricanGrowth_testing_10kPop	1	0.21	0.00328	intronic	-550.7652	2.4023	0.1464	0.7414	0.5602	0.0591	0.0000	52294.1402
+AfricanGrowth_testing_10kPop	1	0.21	0.00328	intergenic	-615.4061	2.5038	0.1609	0.9156	0.6617	0.0736	0.0000	33101.7408
