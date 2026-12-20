@@ -1,6 +1,6 @@
 model	recombination_scale	shape	scale	variant_type	log_likelihood	nu1	nu2	T	m	RRMSE	nu1_abs_delta	nu2_abs_delta	T_abs_delta	m_abs_delta	theta
 SplitMig_final_20kPop	nan	nan	nan	truth	nan	1.0000	1.4004	0.1290	1.6740	nan	nan	nan	nan	nan	nan
-SplitMig_final_20kPop	0.5	0.21	0.00328	nodfe	-9531.3299	1.0651	1.4109	0.1398	1.6162	0.1120	0.0651	0.0106	0.0108	0.0578	63132.3563
+SplitMig_final_20kPop	0.5	0.21	0.00328	nodfe	-47865.5455	0.9253	1.2702	0.1140	1.6179	0.1700	0.0747	0.1302	0.0150	0.0561	68645.5922
 SplitMig_final_20kPop	0.5	0.21	0.00328	nonsyn	-2331.9122	2.2115	2.9723	0.3468	0.8138	2.4172	1.2115	1.5719	0.2178	0.8602	2954.7457
 SplitMig_final_20kPop	0.5	0.21	0.00328	syn	-2192.3806	1.1695	1.6494	0.1859	1.2761	0.5580	0.1695	0.2490	0.0569	0.3979	2430.0406
 SplitMig_final_20kPop	0.5	0.21	0.00328	intronic	-4646.7614	1.1989	1.5895	0.1676	1.2470	0.4608	0.1989	0.1891	0.0386	0.4269	24959.1129
